@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>ZARbet — Live Signals Room (Demo)</title>
+  <meta name="description" content="ZARbet Signals Room — live-style demo page with neon UI, dynamic signals, popups and registration CTA." />
+  <style>
+    :root{
+      --bg-1:#04071a; --bg-2:#001b2b;
+      --neon-cyan:#00f0d6; --neon-blue:#00a8ff;
+      --neon-green:#00ff88; --neon-pink:#ff47a6; --neon-purple:#7b3cff;
+      --card: rgba(255,255,255,0.03);
+      --glass: rgba(255,255,255,0.02);
+      --muted: #9fbcd6;
+      --radius:14px;
+      --max-width:1000px;
+      font-family: Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:
+      radial-gradient(circle at 10% 10%, var(--bg-2) 0%, var(--bg-1) 35%, #000 100%);color:#e6f7ff;-webkit-font-smoothing:antialiased}
+    body{display:flex;align-items:flex-start;justify-content:center;padding:28px 16px;font-size:15px}
+    .wrap{width:100%;max-width:var(--max-width)}
+    header{text-align:center;margin-bottom:14px}
+    header h1{font-size:28px;margin:0;background:linear-gradient(90deg,var(--neon-cyan),var(--neon-blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:0.6px;animation:glow 2s infinite alternate}
+    @keyframes glow{from{text-shadow:0 0 8px rgba(0,240,214,0.25)}to{text-shadow:0 0 26px rgba(0,168,255,0.9)}}
+    header p{color:var(--muted);margin-top:8px}
+
+    /* Panel */
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:var(--radius); padding:18px; border:1px solid rgba(0,255,200,0.05); box-shadow:0 20px 50px rgba(2,6,23,0.6); backdrop-filter: blur(6px)}
+    .intro{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .intro .left{max-width:66%}
+    .intro h2{margin:0;color:var(--neon-cyan);font-size:16px}
+    .intro p{margin:6px 0 0;color:#cfeff0;opacity:.95;font-size:14px}
+
+    .actions{display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+    .online{display:flex;align-items:center;gap:8px;font-weight:800;color:#bfffe6}
+    .online .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(90deg,#2ff0c9,#00bfa5);box-shadow:0 0 8px rgba(0,255,200,0.25)}
+    .btn{border:0;padding:12px 18px;border-radius:12px;font-weight:800;cursor:pointer;color:#fff;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,0.5);transition:transform .12s ease,box-shadow .12s ease}
+    .btn-register{background:linear-gradient(90deg,#ff7a1f,#ff3b1f);box-shadow:0 8px 30px rgba(255,90,20,0.12),0 0 40px rgba(255,80,20,0.12);animation:pulse 1.6s infinite}
+    .btn-vip{background:linear-gradient(90deg,#00bfa5,#00e5ff);box-shadow:0 8px 30px rgba(0,200,200,0.12)}
+    @keyframes pulse{0%{box-shadow:0 0 14px rgba(255,90,20,0.6)}50%{box-shadow:0 0 30px rgba(255,110,40,0.95)}100%{box-shadow:0 0 14px rgba(255,90,20,0.5)}}
+    .btn:active{transform:translateY(1px)}
+
+    /* Board */
+    .board{margin-top:18px;display:flex;gap:16px;flex-direction:column}
+    .status-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .timer{color:var(--neon-cyan);font-weight:800;font-size:14px}
+    .note{color:#ffdcdc;padding:8px 12px;border-radius:10px;background:var(--glass);border:1px solid rgba(255,255,255,0.02);font-size:13px}
+
+    /* Grid signals */
+    .signals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:12px}
+    .tile{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:12px;padding:12px;text-align:center;border:1px solid rgba(0,255,200,0.04); min-height:96px; display:flex;flex-direction:column;justify-content:center; gap:8px; position:relative; overflow:hidden; transition:transform .18s ease,box-shadow .18s ease}
+    .tile:hover{transform:translateY(-6px); box-shadow:0 20px 50px rgba(0,0,0,0.6)}
+    .time{font-weight:800;font-size:16px;color:#e6f7ff}
+    .pred{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;font-weight:800;padding:8px 12px;border-radius:999px;color:#fff;z-index:2;box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+    .pred.azul{background:linear-gradient(90deg,#0b5c8a,#009bd2); animation:neonAzul 2s infinite alternate}
+    .pred.roxo{background:linear-gradient(90deg,#5b2b8a,#8c3cb4); animation:neonRoxo 2.2s infinite alternate}
+    .pred.rosa{background:linear-gradient(90deg,#c2185b,#f04696); animation:neonRosa 1.9s infinite alternate}
+    @keyframes neonAzul{from{filter:drop-shadow(0 0 8px rgba(0,155,210,0.35))}to{filter:drop-shadow(0 0 20px rgba(0,200,255,0.85))}}
+    @keyframes neonRoxo{from{filter:drop-shadow(0 0 8px rgba(140,60,180,0.35))}to{filter:drop-shadow(0 0 20px rgba(180,90,220,0.75))}}
+    @keyframes neonRosa{from{filter:drop-shadow(0 0 8px rgba(240,70,150,0.35))}to{filter:drop-shadow(0 0 20px rgba(255,90,160,0.85))}}
+
+    .legend{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+    .legend .item{font-size:13px;padding:8px 12px;border-radius:10px;background:var(--glass);border:1px solid rgba(255,255,255,0.02);color:var(--muted)}
+
+    .info-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+    .card{flex:1 1 200px;background:var(--card);border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.02);box-shadow:0 6px 30px rgba(0,0,0,0.6)}
+    .card h3{margin:0;color:var(--neon-green);font-size:16px}
+    .card p{color:var(--muted);margin-top:8px;font-size:14px}
+
+    /* Popup notification */
+    .popup{position:fixed;left:20px;bottom:20px;background:rgba(0,0,0,0.88);color:#bfffe6;padding:12px 16px;border-radius:12px;font-weight:700;box-shadow:0 0 30px rgba(0,255,200,0.12);z-index:9999;animation:popupIn 6s ease forwards}
+    @keyframes popupIn{0%{opacity:0;transform:translateY(10px)}10%,80%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-8px)}}
+
+    /* Register Modal */
+    .register-modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.98);width:min(760px,94%);background:linear-gradient(180deg,rgba(6,10,20,0.98),rgba(12,20,34,0.98));border:1px solid rgba(0,255,220,0.08);padding:18px;border-radius:12px;z-index:10000;display:none;box-shadow:0 30px 80px rgba(0,0,0,0.7)}
+    .register-modal.show{display:block;animation:modalIn .28s ease}
+    @keyframes modalIn{from{opacity:0;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+    .register-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .register-head h3{margin:0;color:var(--neon-cyan)}
+    .register-body{margin-top:12px;color:var(--muted)}
+    .register-actions{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:12px}
+    .register-cta{background:linear-gradient(90deg,#ff7a1f,#ff3b1f);padding:12px 16px;border-radius:10px;color:#fff;font-weight:800;border:0;cursor:pointer}
+    .close-btn{background:transparent;border:0;color:#cfeff0;font-weight:800;cursor:pointer;font-size:18px}
+
+    footer{margin-top:20px;color:var(--muted);text-align:center;font-size:13px}
+
+    /* Responsive tweaks */
+    @media(max-width:720px){
+      .intro .left{max-width:100%}
+      .actions{justify-content:center;width:100%}
+      .info-row{flex-direction:column}
+      .tile{min-height:80px;padding:10px}
+      header h1{font-size:22px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🚀 ZARbet — Signals Room (Demo)</h1>
+      <p>Live-style demo: simulated signals, popups, and quick registration CTA to ZARbet.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="panel-title">
+      <div class="intro">
+        <div class="left" id="panel-title">
+          <h2>📣 Welcome</h2>
+          <p>This page is a demo-style signals room — designed to look like a live feed of signals. To access full features, create your account on ZARbet below.</p>
+        </div>
+
+        <div class="actions" aria-hidden="false">
+          <div class="online" title="Users online">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="onlineCount">-- users online</span>
+          </div>
+          <button id="createBtn" class="btn btn-register" title="Create account now">🔥 Create Account</button>
+          <button id="vipBtn" class="btn btn-vip" title="Open VIP chat">💬 VIP Chat</button>
+        </div>
+      </div>
+
+      <div class="board" role="region" aria-label="signals board">
+        <div class="status-row">
+          <div class="timer" id="nextTimer">⏳ Next signal in 60s</div>
+          <div class="note">🔔 Signals update every 60 seconds (demo)</div>
+        </div>
+
+        <h3 style="color:var(--neon-cyan);margin:10px 0 6px">📊 Confirmed Signals</h3>
+        <div id="grid" class="signals-grid" aria-live="polite"></div>
+
+        <div class="legend" aria-hidden="false">
+          <div class="item">💙 Blue — 1.00X to 1.99X</div>
+          <div class="item">💜 Purple — 2.00X to 9.99X</div>
+          <div class="item">🌹 Pink — 10X and up (demo)</div>
+        </div>
+
+        <div class="info-row" role="note" aria-live="polite">
+          <div class="card"><h3>How it works</h3><p>Signals are simulated for demonstration. Always gamble responsibly. This site is not the official ZARbet platform. Use the official site to register.</p></div>
+          <div class="card"><h3>Disclaimer</h3><p>All gains shown are simulated and for demo purposes only. No real money is won here unless you play on the official ZARbet platform.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      © <span id="year"></span> — Demo built for ZARbet. All trademarks belong to their owners.
+    </footer>
+  </div>
+
+  <!-- Register Modal -->
+  <div id="registerModal" class="register-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="register-head">
+      <div>
+        <h3>Create your ZARbet account</h3>
+        <p class="register-sub" style="color:var(--muted);margin-top:6px">Click continue to create your account on the ZARbet site.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="closeModal" class="close-btn" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="register-body">
+      <p>By creating an account you confirm you are 18+ and accept the ZARbet Terms & Conditions. This demo will redirect you to the official ZARbet registration page.</p>
+      <div class="register-actions">
+        <button id="modalContinue" class="register-cta">🔥 Continue to ZARbet</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // -----------------------
+    // Config
+    // -----------------------
+    const ZAR_LINK = 'https://record.zarpartners.co.za/_bJjU4w1uv4sOMRDMpvVHzmNd7ZgqdRLk/1/'; // user-provided link (registration)
+    const SIGNAL_INTERVAL = 60;         // seconds between signal refresh
+    const POPUP_INTERVAL = 30000;       // ms between popups
+    const MODAL_INTERVAL = 80000;       // ms between modal shows
+    const MODAL_DURATION = 20000;       // auto-close modal after ms
+    const ONLINE_MIN = 250;
+    const ONLINE_MAX = 700;
+    const TILES = 3;
+
+    // -----------------------
+    // Utils
+    // -----------------------
+    const rand = (min, max) => Math.random()*(max-min)+min;
+    const randInt = (min, max) => Math.floor(rand(min,max+1));
+    const choose = arr => arr[Math.floor(Math.random()*arr.length)];
+    const formatFixed = (num, d=2) => Number(num).toFixed(d);
+
+    // -----------------------
+    // Names (Portuguese/African mix) to make popups look local
+    // -----------------------
+    const NAMES = ["António","João","Maria","José","Ana","Carlos","Miguel","Inês","Paulo","Rita","Sofia","Tiago","Sara","Bruno","Beatriz","Nelson","Fátima","Rosa","Manuel","Luís","Helena","Eduardo","Daniela","Marco","Susana","Jorge","Vera","Pedro","Margarida","Alexandre","Catarina","Vasco","Lúcia","Nuno","Luciana","Rui","Sónia","Vítor","Marisa","Fernando","Elsa","Joaquim","Tânia","Armando","Hélder","Célia","Renato","Gabriela","Otávio","Patrícia","Adriano","Ricardo","Hugo","Leonor","Afonso","Olívia","Samuel","Diana","Mário","Mónica","Fábio","Lourdes","Emanuel","Guilherme","Mauro","Rúben","Madalena","Rafael","Simão","Vitor","Rute","Telmo","Rui2","Marcelo","Ricarda","Belmira","Mariana","Júlio","Vitor2","Rómulo","Tomas","Duarte"];
+
+    // -----------------------
+    // DOM Elements
+    // -----------------------
+    const grid = document.getElementById('grid');
+    const nextTimerEl = document.getElementById('nextTimer');
+    const onlineEl = document.getElementById('onlineCount');
+    const createBtn = document.getElementById('createBtn');
+    const vipBtn = document.getElementById('vipBtn');
+    const yearEl = document.getElementById('year');
+
+    const registerModal = document.getElementById('registerModal');
+    const modalContinue = document.getElementById('modalContinue');
+    const closeModal = document.getElementById('closeModal');
+
+    yearEl.textContent = new Date().getFullYear();
+
+    // -----------------------
+    // Signal generation rules
+    // -----------------------
+    function generateSignal(type){
+      // type: 'Blue' 'Purple' 'Pink'
+      if(type === 'Blue') {
+        const v = (Math.random() * (1.99 - 1.00) + 1.00);
+        return { label: 'Blue', emoji:'💙', class:'azul', value: parseFloat(formatFixed(v,2)) };
+      }
+      if(type === 'Purple') {
+        const v = (Math.random() * (9.99 - 2.00) + 2.00);
+        return { label: 'Purple', emoji:'💜', class:'roxo', value: parseFloat(formatFixed(v,2)) };
+      }
+      // Pink (mostly 10-30X, sometimes larger)
+      if(type === 'Pink') {
+        let v = Math.random() < 0.8 ? (Math.random() * (30 - 10) + 10) : (Math.random() * (200 - 30) + 30);
+        return { label: 'Pink', emoji:'🌹', class:'rosa', value: parseFloat(formatFixed(v,2)) };
+      }
+      return null;
+    }
+
+    function fillGrid(){
+      grid.innerHTML = '';
+      const now = new Date();
+      const types = shuffleArray(['Blue','Purple','Pink']).slice(0, TILES);
+      types.forEach((t, i) => {
+        const dt = new Date(now.getTime() + i * SIGNAL_INTERVAL * 1000);
+        const sig = generateSignal(t);
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        tile.innerHTML = `
+          <div class="time">${dt.toLocaleTimeString('en-GB',{hour12:false})}</div>
+          <div class="pred ${sig.class}" role="status" aria-label="${sig.label} ${sig.value} times">
+            <span style="margin-right:8px">${sig.emoji} ${sig.label}</span><span style="opacity:.95;font-weight:900">${sig.value}X</span>
+          </div>
+        `;
+        grid.appendChild(tile);
+      });
+    }
+
+    // small helper
+    function shuffleArray(a){ return a.slice().sort(()=>Math.random()-0.5) }
+
+    // -----------------------
+    // Next timer (countdown to next minute)
+    // -----------------------
+    function startCountdown(){
+      setInterval(()=>{
+        const s = new Date().getSeconds();
+        const remaining = SIGNAL_INTERVAL - s;
+        nextTimerEl.textContent = `⏳ Next signal in ${remaining}s`;
+      }, 1000);
+    }
+
+    // -----------------------
+    // Online counter
+    // -----------------------
+    let online = randInt(ONLINE_MIN, ONLINE_MAX);
+    function updateOnline(){
+      const delta = randInt(-8, 12);
+      online = Math.max(ONLINE_MIN, Math.min(ONLINE_MAX, online + delta));
+      onlineEl.textContent = `${online} users online`;
+      setTimeout(updateOnline, randInt(2500, 7000));
+    }
+
+    // -----------------------
+    // Popup simulation
+    // -----------------------
+    function showPopup(){
+      const name = choose(NAMES);
+      const type = Math.random() < 0.6 ? (Math.random()<0.65 ? 'Pink' : 'Purple') : 'Blue';
+      const s = generateSignal(type);
+      // compute stake so demo gain looks significant (e.g., near 2000 local currency)
+      const stake = randInt(Math.max(1, Math.floor(2000 / Math.max(1,s.value))), Math.max(2, Math.floor(2000 / Math.max(1,s.value)) + 50));
+      const gain = stake * s.value;
+      const gainStr = gain.toLocaleString('en-ZA', {minimumFractionDigits:2,maximumFractionDigits:2});
+      const stakeStr = stake.toLocaleString('en-ZA', {minimumFractionDigits:2,maximumFractionDigits:2});
+      const multStr = s.value.toFixed(2);
+      const messages = [
+        `${name} demo: +${gainStr} ZAR (stake ${stakeStr}) — ${s.emoji} ${multStr}X`,
+        `${name} simulated profit: ${gainStr} ZAR from ${s.emoji} ${multStr}X`,
+        `Demo result: ${name} turned ${stakeStr} into ${gainStr} ZAR — ${multStr}X`,
+        `✔ ${name} demo win: ${gainStr} ZAR (${s.emoji} ${multStr}X)`,
+      ];
+      const msg = choose(messages);
+      const popup = document.createElement('div');
+      popup.className = 'popup';
+      popup.textContent = msg;
+      document.body.appendChild(popup);
+      setTimeout(()=> popup.remove(), 6000);
+    }
+
+    // -----------------------
+    // Modal cycle
+    // -----------------------
+    let modalTimer = null, modalAutoClose = null;
+    function showModal(){
+      registerModal.classList.add('show');
+      registerModal.setAttribute('aria-hidden','false');
+      if(modalAutoClose) clearTimeout(modalAutoClose);
+      modalAutoClose = setTimeout(hideModal, MODAL_DURATION);
+    }
+    function hideModal(){
+      registerModal.classList.remove('show');
+      registerModal.setAttribute('aria-hidden','true');
+      if(modalAutoClose){ clearTimeout(modalAutoClose); modalAutoClose = null; }
+    }
+
+    // -----------------------
+    // Event wiring
+    // -----------------------
+    createBtn.addEventListener('click', ()=> {
+      // Redirect in same tab to provided registration link
+      window.location.href = ZAR_LINK;
+    });
+    vipBtn.addEventListener('click', ()=> {
+      // Try to open telegram/whatsapp channel - open in new tab
+      window.open('https://wa.me/?text=Join%20VIP%20chat','_blank');
+    });
+
+    modalContinue.addEventListener('click', ()=> {
+      // redirect to ZAR link from modal
+      window.location.href = ZAR_LINK;
+    });
+    closeModal.addEventListener('click', hideModal);
+
+    // -----------------------
+    // Init
+    // -----------------------
+    fillGrid();
+    startCountdown();
+    updateOnline();
+
+    // refresh grid every SIGNAL_INTERVAL seconds (align roughly to minute)
+    setInterval(fillGrid, SIGNAL_INTERVAL * 1000);
+
+    // show popup periodically
+    setInterval(showPopup, POPUP_INTERVAL);
+    setTimeout(showPopup, 6000);
+
+    // modal schedule
+    setTimeout(showModal, 5000); // first show after 5s
+    modalTimer = setInterval(showModal, MODAL_INTERVAL);
+
+    // cleanup on unload
+    window.addEventListener('beforeunload', ()=> {
+      if(modalTimer) clearInterval(modalTimer);
+    });
+
+    // Accessibility: announce initial grid content
+    setTimeout(()=> {
+      const firstTile = document.querySelector('.tile .pred');
+      if(firstTile) firstTile.setAttribute('aria-live','polite');
+    }, 1200);
+  </script>
+</body>
+</html>
